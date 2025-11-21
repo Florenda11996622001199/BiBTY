@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>اكتشف مكان هدية عيد ميلادك</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .wrapper { max-width: 800px; width: 100%; padding: 20px 10px 40px; }
+        .card {
+            background: #ffffffee; border-radius: 18px; padding: 24px 18px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15); backdrop-filter: blur(6px);
+        }
+        h1 { text-align: center; margin-top: 0; margin-bottom: 8px; font-size: 1.8rem; }
+        .subtitle { text-align: center; margin-bottom: 20px; font-size: 0.95rem; color: #666; }
+        .heart { text-align: center; font-size: 1.6rem; margin-bottom: 10px; }
+        .question { margin-bottom: 14px; }
+        .question label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
+        .question input {
+            width: 100%; padding: 8px 10px; border-radius: 8px;
+            border: 1px solid #ddd; font-size: 0.9rem; box-sizing: border-box;
+        }
+        .btn-container { text-align: center; margin-top: 18px; }
+        button {
+            background: #ee9ca7; border: none; padding: 10px 26px; border-radius: 999px;
+            font-size: 1rem; cursor: pointer; color: #fff; font-weight: 600;
+        }
+        .result { margin-top: 18px; text-align: center; font-size: 1rem; font-weight: 600; }
+        .result.success { color: #0b8a3c; }
+        .result.fail { color: #c0392b; }
+        .hint { margin-top: 8px; text-align: center; font-size: 0.9rem; color: #444; }
+        .footer-note { margin-top: 24px; text-align: center; font-size: 0.8rem; color: #777; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+        <div class="heart">❤️🎁</div>
+        <h1>اكتشف مكان هدية عيد ميلادك</h1>
+        <p class="subtitle">جاوبي على الأسئلة… ولو جبتِ ١٧ من ٢٠ هقولك مكان هديتك 😉</p>
+
+        <form id="quizForm">
+
+            <div class="question"><label>اسم اول مكان التقينا به</label><input id="q1"></div>
+            <div class="question"><label>اسم قاعة الخطوبة</label><input id="q2"></div>
+            <div class="question"><label>تاريخ الخطوبة</label><input id="q3"></div>
+            <div class="question"><label>كم عدد اجازاتي من السعودية خلال الخطوبة</label><input id="q4"></div>
+            <div class="question"><label>تاريخ كتب الكتاب</label><input id="q5"></div>
+            <div class="question"><label>تاريخ الزفاف</label><input id="q6"></div>
+            <div class="question"><label>معدل السكر الذي استخدمه في الشاي</label><input id="q7"></div>
+            <div class="question"><label>هل احب الاكل عادي ام حار</label><input id="q8"></div>
+            <div class="question"><label>اسم اكتر برفيام بحبه ومكان شرائه</label><input id="q9"></div>
+            <div class="question"><label>اسم الشركة التي أمتكلها</label><input id="q10"></div>
+            <div class="question"><label>اذكري عدد ٥ اسماء من اخوتي</label><input id="q11"></div>
+            <div class="question"><label>اسم امي ثلاثي</label><input id="q12"></div>
+            <div class="question"><label>الاسم السابع لعائلتي</label><input id="q13"></div>
+            <div class="question"><label>سنة تخرجي</label><input id="q14"></div>
+            <div class="question"><label>اختاري هل احب السبانخ اكثر ام الكوسه</label><input id="q15"></div>
+            <div class="question"><label>اذكري نوعين من الجبنه احب أكلهم</label><input id="q16"></div>
+            <div class="question"><label>عدد الدول التي سافرتها خارج مصر واسمائها</label><input id="q17"></div>
+            <div class="question"><label>نوع سيارتي</label><input id="q18"></div>
+            <div class="question"><label>اذكري عدد ٣ صديق يعدوا اقرب اصدقائي</label><input id="q19"></div>
+            <div class="question"><label>ما هي اشهر جملة احب قولها لكي وفيها وصفك</label><input id="q20"></div>
+
+            <div class="btn-container"><button type="button" onclick="checkAnswers()">اعرف درجتك 💌</button></div>
+        </form>
+
+        <div id="result" class="result"></div>
+        <div id="hint" class="hint"></div>
+
+        <div class="footer-note">*كل إجابة صح بتقول قدّ إيه قلبك قريب من قلبي 💕*</div>
+    </div>
+</div>
+
+<script>
+const normalize = t => t.trim().toLowerCase().replace(/\s+/g, " ");
+
+const siblings = ["نسمه","نسمة","محمد","عبدالله","عبد الله","عائشة","يوسف","ندا","ندى","ياسمين","شيماء"];
+const friendsGroups = [
+    ["الدونيا","الدنيا"],
+    ["الدكتور","محمود عشري","محمود العشري"],
+    ["مصطفى بركات","مصطفي بركات"],
+    ["محمد ضيف"]
+];
+
+function checkAnswers() {
+    let s = 0;
+
+    const q1 = normalize(q1.value) === normalize("كافيه مزاج");
+    if(q1) s++;
+
+    const q2Val = normalize(q2.value);
+    const q2Acc = ["١٠٠ فوتو","100 فوتو","100 photo","100 فوتو"].map(normalize);
+    if(q2Acc.includes(q2Val)) s++;
+
+    const q3Val = normalize(q3.value);
+    const q3Acc = ["٢٢ / ٨ / ٢٠٢٣","22/8/2023","22-8-2023","22 / 8 / 2023"].map(normalize);
+    if(q3Acc.includes(q3Val)) s++;
+
+    const q4Val = normalize(q4.value);
+    const q4Acc = ["٢","2","عدد ٢ اجازة","عدد 2 اجازة","مرتين","اجازتين"].map(normalize);
+    if(q4Acc.includes(q4Val)) s++;
+
+    const q5Acc = ["١٩ / ٩ / ٢٠١٤","19/9/2014","19-9-2014"].map(normalize);
+    if(q5Acc.includes(normalize(q5.value))) s++;
+
+    const q6Acc = ["٢٤ / ٩ / ٢٠٢٤","24/9/2024","24-9-2024"].map(normalize);
+    if(q6Acc.includes(normalize(q6.value))) s++;
+
+    const q7Acc = ["١ معلقة","1 معلقة","معلقة","معلقه","معلقة واحدة"].map(normalize);
+    if(q7Acc.includes(normalize(q7.value))) s++;
+
+    if(["حار","حاره"].map(normalize).includes(normalize(q8.value))) s++;
+
+    const q9Acc = ["ديل بلاك من نخبة العود","ديل بلاك - نخبة العود"].map(normalize);
+    if(q9Acc.includes(normalize(q9.value))) s++;
+
+    const q10Acc = ["كرياتين ايدج","كريتيف ايدج"].map(normalize);
+    if(q10Acc.includes(normalize(q10.value))) s++;
+
+    let sibCount = 0;
+    siblings.forEach(n => { if(normalize(q11.value).includes(normalize(n))) sibCount++; });
+    if(sibCount >= 5) s++;
+
+    if(normalize(q12.value) === normalize("صباح محمد عبدالمحسن")) s++;
+
+    if(normalize(q13.value) === normalize("خاطر")) s++;
+
+    if(["2015","٢٠١٥"].includes(normalize(q14.value))) s++;
+
+    if(["السبانخ","سبانخ"].includes(normalize(q15.value))) s++;
+
+    const q16Val = normalize(q16.value);
+    if(q16Val.includes("عبور لاند") && q16Val.includes("كيري")) s++;
+
+    if(normalize(q17.value).includes("2") || normalize(q17.value).includes("٢")) s++;
+
+    const q18Acc = ["توسان","tucson","هيونداي توسان"].map(normalize);
+    if(q18Acc.includes(normalize(q18.value))) s++;
+
+    let frCount = 0;
+    friendsGroups.forEach(g=>{
+        if(g.map(normalize).some(n=>normalize(q19.value).includes(n))) frCount++;
+    });
+    if(frCount>=3) s++;
+
+    if(normalize(q20.value).includes(normalize("ولولاك ولا كان في حاجة تجبر خاطري"))) s++;
+
+    result.textContent = "درجتك: "+s+" من 20";
+    if(s>=17){
+        result.className="result success";
+        hint.innerHTML="هديتك في <strong>حلة الضغط</strong> 😉❤️";
+    } else {
+        result.className="result fail";
+        hint.innerHTML="لسه محتاجه توصلي لـ١٧ 😉";
+    }
+}
+</script>
+</body>
+</html>
